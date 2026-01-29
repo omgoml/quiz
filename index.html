@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Học Từ Vựng Tiếng Anh</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 700px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+
+        .setup-screen, .quiz-screen, .result-screen {
+            display: none;
+        }
+
+        .setup-screen.active, .quiz-screen.active, .result-screen.active {
+            display: block;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: #333;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1.1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .question-number {
+            color: #667eea;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        .question-text {
+            font-size: 1.4em;
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .word-highlight {
+            color: #667eea;
+            font-weight: 700;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            padding: 18px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.1em;
+            background: white;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .option.correct {
+            background: #4caf50;
+            color: white;
+            border-color: #4caf50;
+        }
+
+        .option.incorrect {
+            background: #f44336;
+            color: white;
+            border-color: #f44336;
+        }
+
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .next-btn {
+            margin-top: 20px;
+            display: none;
+        }
+
+        .next-btn.show {
+            display: block;
+        }
+
+        .score-display {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .score-number {
+            font-size: 3em;
+            color: #667eea;
+            font-weight: 700;
+            margin: 20px 0;
+        }
+
+        .score-text {
+            font-size: 1.3em;
+            color: #666;
+        }
+
+        .result-message {
+            text-align: center;
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎓 Học Từ Vựng Tiếng Anh</h1>
+
+        <!-- Setup Screen -->
+        <div class="setup-screen active" id="setupScreen">
+            <div class="input-group">
+                <label for="questionCount">Số câu hỏi bạn muốn luyện tập:</label>
+                <input type="number" id="questionCount" min="1" max="50" value="10">
+            </div>
+            <button class="btn" onclick="startQuiz()">Bắt Đầu</button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div class="quiz-screen" id="quizScreen">
+            <div class="question-header">
+                <span class="question-number" id="questionNumber">Câu 1/10</span>
+                <span class="question-number" id="score">Điểm: 0</span>
+            </div>
+            <div class="question-text" id="questionText">
+                <span class="word-highlight">Word</span> có nghĩa là gì?
+            </div>
+            <div class="options" id="optionsContainer">
+                <!-- Options will be inserted here -->
+            </div>
+            <button class="btn next-btn" id="nextBtn" onclick="nextQuestion()">Câu Tiếp Theo</button>
+        </div>
+
+        <!-- Result Screen -->
+        <div class="result-screen" id="resultScreen">
+            <div class="score-display">
+                <div class="score-text">Điểm của bạn</div>
+                <div class="score-number" id="finalScore">0/10</div>
+                <div class="result-message" id="resultMessage">Xuất sắc!</div>
+            </div>
+            <div class="input-group">
+                <label for="questionCountRestart">Số câu hỏi cho lượt tiếp theo:</label>
+                <input type="number" id="questionCountRestart" min="1" max="50" value="10">
+            </div>
+            <button class="btn" onclick="restartQuiz()">Tiếp Tục Làm</button>
+        </div>
+    </div>
+
+    <script>
+        // Vocabulary data in JSON format
+        const vocabulary = [
+            { "word": "abandon", "meaning": "từ bỏ, bỏ rơi" },
+            { "word": "ability", "meaning": "khả năng, năng lực" },
+            { "word": "absorb", "meaning": "hấp thụ, thu hút" },
+            { "word": "accept", "meaning": "chấp nhận, đồng ý" },
+            { "word": "achieve", "meaning": "đạt được, giành được" },
+            { "word": "acquire", "meaning": "thu được, giành được" },
+            { "word": "adapt", "meaning": "thích nghi, điều chỉnh" },
+            { "word": "admire", "meaning": "ngưỡng mộ, khâm phục" },
+            { "word": "advance", "meaning": "tiến bộ, tiến lên" },
+            { "word": "adventure", "meaning": "cuộc phiêu lưu" },
+            { "word": "advice", "meaning": "lời khuyên" },
+            { "word": "afford", "meaning": "có khả năng chi trả" },
+            { "word": "ancient", "meaning": "cổ đại, xưa" },
+            { "word": "approach", "meaning": "tiếp cận, đến gần" },
+            { "word": "argue", "meaning": "tranh luận, cãi nhau" },
+            { "word": "arrange", "meaning": "sắp xếp, thu xếp" },
+            { "word": "assist", "meaning": "giúp đỡ, hỗ trợ" },
+            { "word": "attempt", "meaning": "cố gắng, thử" },
+            { "word": "attract", "meaning": "thu hút, hấp dẫn" },
+            { "word": "average", "meaning": "trung bình, bình thường" },
+            { "word": "avoid", "meaning": "tránh, né tránh" },
+            { "word": "aware", "meaning": "nhận thức, biết được" },
+            { "word": "balance", "meaning": "cân bằng, thăng bằng" },
+            { "word": "benefit", "meaning": "lợi ích, ích lợi" },
+            { "word": "brave", "meaning": "dũng cảm, can đảm" },
+            { "word": "brief", "meaning": "ngắn gọn, vắn tắt" },
+            { "word": "brilliant", "meaning": "xuất sắc, rực rỡ" },
+            { "word": "budget", "meaning": "ngân sách, dự toán" },
+            { "word": "capture", "meaning": "bắt giữ, thu hút" },
+            { "word": "challenge", "meaning": "thách thức, thử thách" },
+            { "word": "character", "meaning": "tính cách, nhân vật" },
+            { "word": "claim", "meaning": "tuyên bố, đòi hỏi" },
+            { "word": "climate", "meaning": "khí hậu" },
+            { "word": "combine", "meaning": "kết hợp, phối hợp" },
+            { "word": "comfort", "meaning": "sự thoải mái, an ủi" },
+            { "word": "commit", "meaning": "cam kết, phạm tội" },
+            { "word": "compete", "meaning": "cạnh tranh, thi đấu" },
+            { "word": "complain", "meaning": "phàn nàn, than phiền" },
+            { "word": "complex", "meaning": "phức tạp" },
+            { "word": "concern", "meaning": "quan tâm, lo lắng" },
+            { "word": "conclude", "meaning": "kết luận, kết thúc" },
+            { "word": "confident", "meaning": "tự tin" },
+            { "word": "confuse", "meaning": "làm bối rối, nhầm lẫn" },
+            { "word": "connect", "meaning": "kết nối, liên kết" },
+            { "word": "consequence", "meaning": "hậu quả, kết quả" },
+            { "word": "consider", "meaning": "xem xét, cân nhắc" },
+            { "word": "consist", "meaning": "bao gồm, cấu thành" },
+            { "word": "constant", "meaning": "không đổi, liên tục" },
+            { "word": "construct", "meaning": "xây dựng, kiến tạo" },
+            { "word": "consume", "meaning": "tiêu thụ, tiêu dùng" },
+            { "word": "apartment", "meaning": "căn hộ"},
+            { "word": "affect", "meaning": "ảnh hưởng (đến)" },
+            { "word": "effect", "meaning": "kết quả, tác động" },
+            { "word": "approach", "meaning": "cách tiếp cận, phương pháp" },
+            { "word": "benefit", "meaning": "lợi ích" },
+            { "word": "challenge", "meaning": "thách thức" },
+            { "word": "consider", "meaning": "xem xét, cân nhắc" },
+            { "word": "develop", "meaning": "phát triển" },
+            { "word": "environment", "meaning": "môi trường" },
+            { "word": "factor", "meaning": "yếu tố" },
+            { "word": "impact", "meaning": "tác động mạnh" },
+
+            { "word": "improve", "meaning": "cải thiện" },
+            { "word": "increase", "meaning": "tăng lên" },
+            { "word": "reduce", "meaning": "giảm xuống" },
+            { "word": "influence", "meaning": "ảnh hưởng" },
+            { "word": "issue", "meaning": "vấn đề" },
+            { "word": "maintain", "meaning": "duy trì" },
+            { "word": "method", "meaning": "phương pháp" },
+            { "word": "opportunity", "meaning": "cơ hội" },
+            { "word": "population", "meaning": "dân số" },
+            { "word": "process", "meaning": "quá trình" },
+
+            { "word": "require", "meaning": "yêu cầu" },
+            { "word": "resource", "meaning": "nguồn tài nguyên" },
+            { "word": "result", "meaning": "kết quả" },
+            { "word": "society", "meaning": "xã hội" },
+            { "word": "support", "meaning": "hỗ trợ" },
+            { "word": "technology", "meaning": "công nghệ" },
+            { "word": "trend", "meaning": "xu hướng" },
+            { "word": "value", "meaning": "giá trị" },
+            { "word": "provide", "meaning": "cung cấp" },
+            { "word": "participate", "meaning": "tham gia" },
+
+            { "word": "education", "meaning": "giáo dục" },
+            { "word": "economic", "meaning": "thuộc kinh tế" },
+            { "word": "social", "meaning": "thuộc xã hội" },
+            { "word": "global", "meaning": "toàn cầu" },
+            { "word": "local", "meaning": "địa phương" },
+            { "word": "responsibility", "meaning": "trách nhiệm" },
+            { "word": "solution", "meaning": "giải pháp" },
+            { "word": "sustainable", "meaning": "bền vững" },
+            { "word": "public", "meaning": "công cộng" },
+            { "word": "individual", "meaning": "cá nhân" }
+           
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let totalQuestions = 10;
+        let quizQuestions = [];
+        let selectedAnswer = null;
+        let correctAnswer = null;
+
+        function startQuiz() {
+            const count = parseInt(document.getElementById('questionCount').value);
+            if (count < 1 || count > vocabulary.length) {
+                alert(`Vui lòng nhập số câu hỏi từ 1 đến ${vocabulary.length}`);
+                return;
+            }
+
+            totalQuestions = count;
+            currentQuestionIndex = 0;
+            score = 0;
+            generateQuizQuestions();
+            showScreen('quizScreen');
+            displayQuestion();
+        }
+
+        function generateQuizQuestions() {
+            // Shuffle vocabulary and take the required number without duplicates
+            const shuffled = [...vocabulary].sort(() => Math.random() - 0.5);
+            quizQuestions = shuffled.slice(0, totalQuestions);
+        }
+
+        function displayQuestion() {
+            selectedAnswer = null;
+            correctAnswer = null;
+            
+            const question = quizQuestions[currentQuestionIndex];
+            correctAnswer = question.meaning;
+
+            // Update question number and score
+            document.getElementById('questionNumber').textContent = `Câu ${currentQuestionIndex + 1}/${totalQuestions}`;
+            document.getElementById('score').textContent = `Điểm: ${score}`;
+
+            // Update question text
+            document.getElementById('questionText').innerHTML = 
+                `<span class="word-highlight">${question.word}</span> có nghĩa là gì?`;
+
+            // Generate wrong answers - ensure no duplicates
+            const availableWrongAnswers = vocabulary
+                .filter(v => v.word !== question.word && v.meaning !== question.meaning);
+            
+            const wrongAnswers = [];
+            const usedMeanings = new Set([question.meaning]);
+            
+            // Pick 3 unique wrong answers
+            while (wrongAnswers.length < 3 && availableWrongAnswers.length > 0) {
+                const randomIndex = Math.floor(Math.random() * availableWrongAnswers.length);
+                const meaning = availableWrongAnswers[randomIndex].meaning;
+                
+                if (!usedMeanings.has(meaning)) {
+                    wrongAnswers.push(meaning);
+                    usedMeanings.add(meaning);
+                }
+                
+                availableWrongAnswers.splice(randomIndex, 1);
+            }
+
+            // Combine and shuffle all answers
+            const allAnswers = [question.meaning, ...wrongAnswers]
+                .sort(() => Math.random() - 0.5);
+
+            // Display options
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+
+            allAnswers.forEach((answer, index) => {
+                const option = document.createElement('div');
+                option.className = 'option';
+                option.textContent = answer;
+                option.onclick = () => selectAnswer(answer, option);
+                optionsContainer.appendChild(option);
+            });
+
+            // Hide next button
+            document.getElementById('nextBtn').classList.remove('show');
+        }
+
+        function selectAnswer(answer, optionElement) {
+            if (selectedAnswer !== null) return; // Already answered
+
+            selectedAnswer = answer;
+
+            // Disable all options
+            const allOptions = document.querySelectorAll('.option');
+            allOptions.forEach(opt => {
+                opt.classList.add('disabled');
+                
+                // Mark correct answer
+                if (opt.textContent === correctAnswer) {
+                    opt.classList.add('correct');
+                }
+                
+                // Mark selected answer if wrong
+                if (opt === optionElement && answer !== correctAnswer) {
+                    opt.classList.add('incorrect');
+                }
+            });
+
+            // Update score if correct
+            if (answer === correctAnswer) {
+                score++;
+                document.getElementById('score').textContent = `Điểm: ${score}`;
+            }
+
+            // Show next button
+            document.getElementById('nextBtn').classList.add('show');
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+
+            if (currentQuestionIndex < totalQuestions) {
+                displayQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            const percentage = (score / totalQuestions) * 100;
+            let message = '';
+
+            if (percentage === 100) {
+                message = 'Xuất sắc! Hoàn hảo! 🎉';
+            } else if (percentage >= 80) {
+                message = 'Rất tốt! 👏';
+            } else if (percentage >= 60) {
+                message = 'Khá tốt! 👍';
+            } else if (percentage >= 40) {
+                message = 'Cố gắng hơn nữa! 💪';
+            } else {
+                message = 'Hãy ôn tập thêm nhé! 📚';
+            }
+
+            document.getElementById('finalScore').textContent = `${score}/${totalQuestions}`;
+            document.getElementById('resultMessage').textContent = message;
+            document.getElementById('questionCountRestart').value = totalQuestions;
+            
+            showScreen('resultScreen');
+        }
+
+        function restartQuiz() {
+            const count = parseInt(document.getElementById('questionCountRestart').value);
+            if (count < 1 || count > vocabulary.length) {
+                alert(`Vui lòng nhập số câu hỏi từ 1 đến ${vocabulary.length}`);
+                return;
+            }
+
+            totalQuestions = count;
+            currentQuestionIndex = 0;
+            score = 0;
+            generateQuizQuestions();
+            showScreen('quizScreen');
+            displayQuestion();
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.setup-screen, .quiz-screen, .result-screen')
+                .forEach(screen => screen.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+    </script>
+</body>
+</html>
